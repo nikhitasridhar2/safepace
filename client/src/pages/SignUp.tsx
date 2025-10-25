@@ -36,7 +36,7 @@ export const SignUp = (): JSX.Element => {
         </div>
       </div>
 
-      <Button className="mt-[129px] w-[272px] bg-[#333333] border border-[#2c2c2c] text-[#404040] rounded-lg px-3 py-3 text-base font-normal">
+      <Button className="mt-[129px] w-[272px] bg-[#333333] border border-[#2c2c2c] text-white rounded-lg px-3 py-3 text-base font-normal">
         Done
       </Button>
 

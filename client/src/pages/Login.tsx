@@ -40,7 +40,7 @@ export const Login = (): JSX.Element => {
           />
         </div>
 
-        <Button className="w-full bg-neutral-700 border border-[#232323] text-neutral-700 rounded-lg px-3 py-3 text-base font-normal">
+        <Button className="w-full bg-neutral-700 border border-[#232323] text-white rounded-lg px-3 py-3 text-base font-normal">
           Sign In
         </Button>
 
