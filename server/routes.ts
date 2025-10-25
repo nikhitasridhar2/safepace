@@ -103,7 +103,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         
         const allHelpers = await storage.getAllHelperProfiles();
         
-        // Filter helpers with overlapping availability AND matching subjects
+        // Filter helpers with overlapping availability
         matches = allHelpers.filter(helper => {
           const studentAvailability = studentProfile.availability as Record<string, string[]>;
           const helperAvailability = helper.availability as Record<string, string[]>;
@@ -113,17 +113,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
             helperAvailability[day] && helperAvailability[day].length > 0
           );
           
-          // Check if there's any subject overlap (helper skills match student needs)
-          const studentNeeds = studentProfile.subjects.map(s => s.toLowerCase().trim());
-          const helperSkills = helper.subjects.map(s => s.toLowerCase().trim());
-          const hasSubjectMatch = studentNeeds.some(need => 
-            helperSkills.some(skill => 
-              skill.includes(need) || need.includes(skill)
-            )
-          );
-          
-          // Match only if both availability and subjects overlap
-          return commonDays.length > 0 && (hasSubjectMatch || studentNeeds.length === 0 || helperSkills.length === 0);
+          // Match based on availability overlap
+          return commonDays.length > 0;
         });
       } else {
         // Helper looking for students
@@ -134,7 +125,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         
         const allStudents = await storage.getAllStudentProfiles();
         
-        // Filter students with overlapping availability AND matching subjects
+        // Filter students with overlapping availability
         matches = allStudents.filter(student => {
           const helperAvailability = helperProfile.availability as Record<string, string[]>;
           const studentAvailability = student.availability as Record<string, string[]>;
@@ -144,17 +135,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
             studentAvailability[day] && studentAvailability[day].length > 0
           );
           
-          // Check if there's any subject overlap (helper skills match student needs)
-          const helperSkills = helperProfile.subjects.map(s => s.toLowerCase().trim());
-          const studentNeeds = student.subjects.map(s => s.toLowerCase().trim());
-          const hasSubjectMatch = helperSkills.some(skill => 
-            studentNeeds.some(need => 
-              skill.includes(need) || need.includes(skill)
-            )
-          );
-          
-          // Match only if both availability and subjects overlap
-          return commonDays.length > 0 && (hasSubjectMatch || helperSkills.length === 0 || studentNeeds.length === 0);
+          // Match based on availability overlap
+          return commonDays.length > 0;
         });
       }
       
