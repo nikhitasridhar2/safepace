@@ -15,8 +15,10 @@ interface Profile {
 export const Matches = (): JSX.Element => {
   const [location] = useLocation();
   const params = new URLSearchParams(location.split("?")[1]);
-  const userId = params.get("userId");
-  const userType = params.get("type");
+  
+  // Get userId and userType from URL params or localStorage
+  const userId = params.get("userId") || localStorage.getItem("userId");
+  const userType = params.get("type") || localStorage.getItem("userType");
 
   const { data, isLoading } = useQuery<{ matches: Profile[] }>({
     queryKey: [`/api/matches?userId=${userId}&userType=${userType}`],
