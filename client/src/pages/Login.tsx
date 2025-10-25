@@ -20,12 +20,13 @@ export const Login = (): JSX.Element => {
     },
     onSuccess: (data: any) => {
       const { user } = data;
-      // Store user info in localStorage
+      // Store user info in localStorage (handle both camelCase and snake_case)
+      const userType = user.userType || user.user_type;
       localStorage.setItem("userId", user.id.toString());
-      localStorage.setItem("userType", user.userType);
+      localStorage.setItem("userType", userType);
       
       // Navigate to home page
-      setLocation(`/home?type=${user.userType}&userId=${user.id}`);
+      setLocation(`/home?type=${userType}&userId=${user.id}`);
     },
     onError: (error: any) => {
       toast({
