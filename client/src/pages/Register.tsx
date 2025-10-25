@@ -2,10 +2,19 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
 
 export const Register = (): JSX.Element => {
   const [userType, setUserType] = useState<"student" | "helper">("student");
+  const [, setLocation] = useLocation();
+
+  const handleSignUp = () => {
+    if (userType === "student") {
+      setLocation("/student-profile");
+    } else {
+      setLocation("/helper-profile");
+    }
+  };
 
   return (
     <main className="flex flex-col items-center w-[393px] h-[852px] bg-[linear-gradient(180deg,rgba(255,154,59,1)_0%,rgba(241,233,93,1)_100%)]">
@@ -110,6 +119,7 @@ export const Register = (): JSX.Element => {
         </div>
 
         <Button 
+          onClick={handleSignUp}
           className="w-full bg-[#333333] border border-[#2c2c2c] text-white rounded-lg px-3 py-3 text-base font-normal mb-4"
           data-testid="button-signup"
         >
