@@ -1,10 +1,15 @@
-import React from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
 
 export const SignUp = (): JSX.Element => {
+  const [, setLocation] = useLocation();
+
+  const handleDone = () => {
+    setLocation("/register");
+  };
+
   return (
     <main className="flex flex-col items-center w-[393px] h-[852px] bg-[linear-gradient(180deg,rgba(255,154,59,1)_0%,rgba(241,233,93,1)_100%)]">
       <div className="mt-[168px] mb-[32px]">
@@ -36,7 +41,11 @@ export const SignUp = (): JSX.Element => {
         </div>
       </div>
 
-      <Button className="mt-[129px] w-[272px] bg-[#333333] border border-[#2c2c2c] text-white rounded-lg px-3 py-3 text-base font-normal">
+      <Button 
+        onClick={handleDone}
+        className="mt-[129px] w-[272px] bg-[#333333] border border-[#2c2c2c] text-white rounded-lg px-3 py-3 text-base font-normal"
+        data-testid="button-done"
+      >
         Done
       </Button>
 

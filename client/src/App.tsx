@@ -8,6 +8,7 @@ import NotFound from "@/pages/not-found";
 import { Iphone } from "@/pages/Iphone";
 import { Login } from "@/pages/Login";
 import { SignUp } from "@/pages/SignUp";
+import { Register } from "@/pages/Register";
 
 function Router() {
   return (
@@ -16,6 +17,7 @@ function Router() {
       <Route path="/" component={Iphone} />
       <Route path="/login" component={Login} />
       <Route path="/signup" component={SignUp} />
+      <Route path="/register" component={Register} />
       {/* Fallback to 404 */}
       <Route component={NotFound} />
     </Switch>
