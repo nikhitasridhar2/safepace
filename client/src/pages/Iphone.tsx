@@ -1,5 +1,6 @@
 import React from "react";
 import { Button } from "@/components/ui/button";
+import { Link } from "wouter";
 
 export const Iphone = (): JSX.Element => {
   return (
@@ -12,7 +13,8 @@ export const Iphone = (): JSX.Element => {
         />
 
         <div className="flex flex-col items-center gap-4">
-          <Button className="relative inline-flex items-center justify-center gap-1 px-5 py-1.5 h-auto rounded-[1000px] [font-family:'SF_Pro-Medium',Helvetica] font-medium text-black text-[17px] overflow-hidden">
+          <Link href="/login">
+            <Button className="relative inline-flex items-center justify-center gap-1 px-5 py-1.5 h-auto rounded-[1000px] [font-family:'SF_Pro-Medium',Helvetica] font-medium text-black text-[17px] overflow-hidden">
             <div className="absolute w-full h-full top-0 left-0 pointer-events-none">
               <img
                 className="absolute w-[calc(100%_+_52px)] h-[calc(100%_+_52px)] top-[-26px] left-[-26px]"
@@ -29,8 +31,10 @@ export const Iphone = (): JSX.Element => {
               Log In
             </span>
           </Button>
+          </Link>
 
-          <Button className="relative inline-flex items-center justify-center gap-1 px-5 py-1.5 h-auto rounded-[1000px] [font-family:'SF_Pro-Medium',Helvetica] font-medium text-neutral-700 text-[17px] overflow-hidden">
+          <Link href="/signup">
+            <Button className="relative inline-flex items-center justify-center gap-1 px-5 py-1.5 h-auto rounded-[1000px] [font-family:'SF_Pro-Medium',Helvetica] font-medium text-neutral-700 text-[17px] overflow-hidden">
             <div className="absolute w-full h-full top-0 left-0 pointer-events-none">
               <img
                 className="absolute w-[calc(100%_+_52px)] h-[calc(100%_+_52px)] top-[-26px] left-[-26px]"
@@ -47,6 +51,7 @@ export const Iphone = (): JSX.Element => {
               Sign Up
             </span>
           </Button>
+          </Link>
         </div>
       </div>
     </main>
