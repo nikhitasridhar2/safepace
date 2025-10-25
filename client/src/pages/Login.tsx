@@ -1,10 +1,57 @@
-import React from "react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
+import { useMutation } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
 
 export const Login = (): JSX.Element => {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [, setLocation] = useLocation();
+  const { toast } = useToast();
+
+  const loginMutation = useMutation({
+    mutationFn: async (credentials: { username: string; password: string }) => {
+      const response = await apiRequest("POST", "/api/login", credentials);
+      return await response.json();
+    },
+    onSuccess: (data: any) => {
+      const { user } = data;
+      // Store user info in localStorage
+      localStorage.setItem("userId", user.id.toString());
+      localStorage.setItem("userType", user.userType);
+      
+      // Navigate to home page
+      setLocation(`/home?type=${user.userType}&userId=${user.id}`);
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Login failed",
+        description: error.message || "Invalid username or password",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleSignIn = () => {
+    if (!email || !password) {
+      toast({
+        title: "Missing fields",
+        description: "Please enter both email and password",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    loginMutation.mutate({
+      username: email,
+      password,
+    });
+  };
+
   return (
     <main className="flex flex-col items-center w-[393px] h-[852px] bg-[linear-gradient(180deg,rgba(255,154,59,1)_0%,rgba(241,233,93,1)_100%)]">
       <div className="mt-[72px] mb-[32px]">
@@ -24,7 +71,10 @@ export const Login = (): JSX.Element => {
             id="email"
             type="email"
             placeholder="Enter your Email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
             className="bg-[#f2f2f7] border-white text-base"
+            data-testid="input-email"
           />
         </div>
 
@@ -36,12 +86,20 @@ export const Login = (): JSX.Element => {
             id="password"
             type="password"
             placeholder="Enter your Password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
             className="bg-[#f2f2f7] border-[#d9d9d9] text-base"
+            data-testid="input-password"
           />
         </div>
 
-        <Button className="w-full bg-neutral-700 border border-[#232323] text-white rounded-lg px-3 py-3 text-base font-normal">
-          Sign In
+        <Button 
+          onClick={handleSignIn}
+          disabled={loginMutation.isPending}
+          className="w-full bg-neutral-700 border border-[#232323] text-white rounded-lg px-3 py-3 text-base font-normal"
+          data-testid="button-signin"
+        >
+          {loginMutation.isPending ? "Signing In..." : "Sign In"}
         </Button>
 
         <Link href="#" className="text-white text-base underline">
