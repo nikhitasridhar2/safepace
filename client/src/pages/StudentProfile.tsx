@@ -3,12 +3,13 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Link } from "wouter";
+import { useLocation } from "wouter";
 
 const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 
 export const StudentProfile = (): JSX.Element => {
   const [selectedDays, setSelectedDays] = useState<string[]>([]);
+  const [, setLocation] = useLocation();
 
   const toggleDay = (day: string) => {
     setSelectedDays(prev =>
@@ -79,10 +80,11 @@ export const StudentProfile = (): JSX.Element => {
         </div>
 
         <Button 
+          onClick={() => setLocation("/home?type=student")}
           className="w-full bg-[#333333] border border-[#2c2c2c] text-white rounded-lg px-3 py-3 text-base font-normal"
           data-testid="button-complete-profile"
         >
-          Complete Profile
+          Finish
         </Button>
       </div>
     </main>

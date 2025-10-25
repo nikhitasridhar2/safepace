@@ -11,6 +11,15 @@ import { SignUp } from "@/pages/SignUp";
 import { Register } from "@/pages/Register";
 import { StudentProfile } from "@/pages/StudentProfile";
 import { HelperProfile } from "@/pages/HelperProfile";
+import { Home } from "@/pages/Home";
+import { useLocation } from "wouter";
+
+function HomeWrapper() {
+  const [location] = useLocation();
+  const params = new URLSearchParams(location.split('?')[1]);
+  const userType = (params.get('type') || 'student') as "student" | "helper";
+  return <Home userType={userType} />;
+}
 
 function Router() {
   return (
@@ -22,6 +31,7 @@ function Router() {
       <Route path="/register" component={Register} />
       <Route path="/student-profile" component={StudentProfile} />
       <Route path="/helper-profile" component={HelperProfile} />
+      <Route path="/home" component={HomeWrapper} />
       {/* Fallback to 404 */}
       <Route component={NotFound} />
     </Switch>
