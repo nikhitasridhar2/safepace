@@ -1,6 +1,7 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Home as HomeIcon, Newspaper, Users } from "lucide-react";
+import { useLocation } from "wouter";
 
 interface HomeProps {
   userType?: "student" | "helper";
@@ -8,6 +9,9 @@ interface HomeProps {
 
 export const Home = ({ userType = "student" }: HomeProps): JSX.Element => {
   const isStudent = userType === "student";
+  const [location, setLocation] = useLocation();
+  const params = new URLSearchParams(location.split("?")[1]);
+  const userId = params.get("userId");
   
   // Mock data for recommendations
   const recommendations = isStudent ? [
@@ -101,7 +105,11 @@ export const Home = ({ userType = "student" }: HomeProps): JSX.Element => {
           <span className="text-white text-xs font-medium">Home</span>
         </button>
         
-        <button className="flex flex-col items-center gap-1" data-testid="nav-matches">
+        <button 
+          className="flex flex-col items-center gap-1" 
+          onClick={() => setLocation(`/matches?userId=${userId}&type=${userType}`)}
+          data-testid="nav-matches"
+        >
           <Users className="w-6 h-6 text-white" />
           <span className="text-white text-xs font-medium">Matches</span>
         </button>

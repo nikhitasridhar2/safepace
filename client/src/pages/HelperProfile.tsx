@@ -1,20 +1,87 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useLocation } from "wouter";
+import { useMutation } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
 
 const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 
 export const HelperProfile = (): JSX.Element => {
+  const [name, setName] = useState("");
+  const [major, setMajor] = useState("");
+  const [year, setYear] = useState("");
+  const [skills, setSkills] = useState("");
+  const [experience, setExperience] = useState("");
   const [selectedDays, setSelectedDays] = useState<string[]>([]);
   const [, setLocation] = useLocation();
+  const { toast } = useToast();
 
   const toggleDay = (day: string) => {
     setSelectedDays(prev =>
       prev.includes(day) ? prev.filter(d => d !== day) : [...prev, day]
     );
+  };
+
+  const profileMutation = useMutation({
+    mutationFn: async (profileData: any) => {
+      return await apiRequest("/api/profiles/helper", "POST", profileData);
+    },
+    onSuccess: () => {
+      const userId = localStorage.getItem("userId");
+      setLocation(`/home?type=helper&userId=${userId}`);
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Profile creation failed",
+        description: error.message || "Please try again",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleFinish = () => {
+    if (!name || !major || !year || !skills || selectedDays.length === 0) {
+      toast({
+        title: "Missing fields",
+        description: "Please fill in all required fields",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    const userId = localStorage.getItem("userId");
+    if (!userId) {
+      toast({
+        title: "Error",
+        description: "User session not found. Please register again.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    // Convert selected days to availability object
+    const availability: Record<string, string[]> = {};
+    selectedDays.forEach(day => {
+      availability[day] = ["Available"];
+    });
+
+    // Create subjects array from skills
+    const subjects = skills.split(",").map(s => s.trim()).filter(s => s);
+
+    profileMutation.mutate({
+      userId: parseInt(userId),
+      name,
+      major,
+      year,
+      subjects,
+      availability,
+      bio: experience || skills,
+    });
   };
 
   return (
@@ -31,12 +98,56 @@ export const HelperProfile = (): JSX.Element => {
         <h2 className="text-white text-xl font-semibold">Helper Profile</h2>
 
         <div className="flex flex-col gap-2 w-full">
+          <Label htmlFor="name" className="text-white text-base font-normal">
+            Full Name
+          </Label>
+          <Input
+            id="name"
+            placeholder="Enter your full name"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            className="bg-white border-[#d9d9d9] text-base"
+            data-testid="input-name"
+          />
+        </div>
+
+        <div className="flex flex-col gap-2 w-full">
+          <Label htmlFor="major" className="text-white text-base font-normal">
+            Major
+          </Label>
+          <Input
+            id="major"
+            placeholder="Enter your major"
+            value={major}
+            onChange={(e) => setMajor(e.target.value)}
+            className="bg-white border-[#d9d9d9] text-base"
+            data-testid="input-major"
+          />
+        </div>
+
+        <div className="flex flex-col gap-2 w-full">
+          <Label htmlFor="year" className="text-white text-base font-normal">
+            Year
+          </Label>
+          <Input
+            id="year"
+            placeholder="e.g., Freshman, Sophomore, etc."
+            value={year}
+            onChange={(e) => setYear(e.target.value)}
+            className="bg-white border-[#d9d9d9] text-base"
+            data-testid="input-year"
+          />
+        </div>
+
+        <div className="flex flex-col gap-2 w-full">
           <Label htmlFor="skills" className="text-white text-base font-normal">
             What skills do you have to help students?
           </Label>
           <Textarea
             id="skills"
             placeholder="List your skills, expertise, or areas you can provide support in..."
+            value={skills}
+            onChange={(e) => setSkills(e.target.value)}
             className="bg-white border-[#d9d9d9] text-base min-h-[100px]"
             data-testid="textarea-skills"
           />
@@ -49,6 +160,8 @@ export const HelperProfile = (): JSX.Element => {
           <Textarea
             id="experience"
             placeholder="Share any relevant experience or background..."
+            value={experience}
+            onChange={(e) => setExperience(e.target.value)}
             className="bg-white border-[#d9d9d9] text-base min-h-[100px]"
             data-testid="textarea-experience"
           />
@@ -80,11 +193,12 @@ export const HelperProfile = (): JSX.Element => {
         </div>
 
         <Button 
-          onClick={() => setLocation("/home?type=helper")}
+          onClick={handleFinish}
+          disabled={profileMutation.isPending}
           className="w-full bg-[#333333] border border-[#2c2c2c] text-white rounded-lg px-3 py-3 text-base font-normal"
           data-testid="button-complete-profile"
         >
-          Finish
+          {profileMutation.isPending ? "Saving..." : "Finish"}
         </Button>
       </div>
     </main>

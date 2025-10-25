@@ -12,6 +12,7 @@ import { Register } from "@/pages/Register";
 import { StudentProfile } from "@/pages/StudentProfile";
 import { HelperProfile } from "@/pages/HelperProfile";
 import { Home } from "@/pages/Home";
+import { Matches } from "@/pages/Matches";
 import { useLocation } from "wouter";
 
 function HomeWrapper() {
@@ -32,6 +33,7 @@ function Router() {
       <Route path="/student-profile" component={StudentProfile} />
       <Route path="/helper-profile" component={HelperProfile} />
       <Route path="/home" component={HomeWrapper} />
+      <Route path="/matches" component={Matches} />
       {/* Fallback to 404 */}
       <Route component={NotFound} />
     </Switch>
