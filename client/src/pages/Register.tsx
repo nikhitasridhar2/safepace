@@ -18,7 +18,8 @@ export const Register = (): JSX.Element => {
 
   const registerMutation = useMutation({
     mutationFn: async (userData: { username: string; password: string; userType: string; university: string }) => {
-      return await apiRequest("/api/register", "POST", userData);
+      const response = await apiRequest("POST", "/api/register", userData);
+      return await response.json();
     },
     onSuccess: (data: any) => {
       // Store user ID in localStorage for profile creation

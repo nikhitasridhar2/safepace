@@ -29,7 +29,8 @@ export const HelperProfile = (): JSX.Element => {
 
   const profileMutation = useMutation({
     mutationFn: async (profileData: any) => {
-      return await apiRequest("/api/profiles/helper", "POST", profileData);
+      const response = await apiRequest("POST", "/api/profiles/helper", profileData);
+      return await response.json();
     },
     onSuccess: () => {
       const userId = localStorage.getItem("userId");
