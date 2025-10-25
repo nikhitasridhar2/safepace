@@ -7,8 +7,8 @@ export const Iphone = (): JSX.Element => {
       <div className="flex flex-col items-center gap-8">
         <img
           className="w-[292px] h-[216px] object-cover"
-          alt="Aidly logo"
-          src="/figmaAssets/b3faae30-4dfc-4fa8-b51c-99b7001a7390-1.png"
+          alt="SafePace logo"
+          src="/figmaAssets/safepace-logo.png"
         />
 
         <div className="flex flex-col items-center gap-4">
