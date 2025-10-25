@@ -4,6 +4,7 @@ import { storage } from "./storage";
 import { insertUserSchema, insertStudentProfileSchema, insertHelperProfileSchema } from "@shared/schema";
 import { z } from "zod";
 import bcrypt from "bcrypt";
+import { compareSubjects } from "./gemini";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // User login
@@ -132,8 +133,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         
         const allHelpers = await storage.getAllHelperProfiles();
         
-        // Filter helpers with overlapping availability
-        matches = allHelpers.filter(helper => {
+        // Filter helpers with overlapping availability and smart subject matching
+        const matchPromises = allHelpers.map(async (helper) => {
           const studentAvailability = studentProfile.availability as Record<string, string[]>;
           const helperAvailability = helper.availability as Record<string, string[]>;
           
@@ -142,9 +143,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
             helperAvailability[day] && helperAvailability[day].length > 0
           );
           
-          // Match based on availability overlap
-          return commonDays.length > 0;
+          if (commonDays.length === 0) {
+            return null; // No schedule overlap
+          }
+          
+          // Use Gemini to check subject compatibility (only if API key is available)
+          if (process.env.GEMINI_API_KEY) {
+            try {
+              const subjectMatch = await compareSubjects(studentProfile.subjects, helper.subjects);
+              // Return helper if confidence is above 0.3 (30% match threshold)
+              return subjectMatch.confidence >= 0.3 ? helper : null;
+            } catch (error) {
+              // Fallback: return match based on availability alone if Gemini fails
+              return helper;
+            }
+          }
+          
+          // Without Gemini, match based on availability alone
+          return helper;
         });
+        
+        const matchResults = await Promise.all(matchPromises);
+        matches = matchResults.filter(helper => helper !== null);
       } else {
         // Helper looking for students
         const helperProfile = await storage.getHelperProfile(parsedUserId);
@@ -154,8 +174,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         
         const allStudents = await storage.getAllStudentProfiles();
         
-        // Filter students with overlapping availability
-        matches = allStudents.filter(student => {
+        // Filter students with overlapping availability and smart subject matching
+        const matchPromises = allStudents.map(async (student) => {
           const helperAvailability = helperProfile.availability as Record<string, string[]>;
           const studentAvailability = student.availability as Record<string, string[]>;
           
@@ -164,9 +184,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
             studentAvailability[day] && studentAvailability[day].length > 0
           );
           
-          // Match based on availability overlap
-          return commonDays.length > 0;
+          if (commonDays.length === 0) {
+            return null; // No schedule overlap
+          }
+          
+          // Use Gemini to check subject compatibility (only if API key is available)
+          if (process.env.GEMINI_API_KEY) {
+            try {
+              const subjectMatch = await compareSubjects(student.subjects, helperProfile.subjects);
+              // Return student if confidence is above 0.3 (30% match threshold)
+              return subjectMatch.confidence >= 0.3 ? student : null;
+            } catch (error) {
+              // Fallback: return match based on availability alone if Gemini fails
+              return student;
+            }
+          }
+          
+          // Without Gemini, match based on availability alone
+          return student;
         });
+        
+        const matchResults = await Promise.all(matchPromises);
+        matches = matchResults.filter(student => student !== null);
       }
       
       res.json({ matches });
