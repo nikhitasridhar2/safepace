@@ -1,10 +1,12 @@
-import React from "react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Link } from "wouter";
 
 export const Register = (): JSX.Element => {
+  const [userType, setUserType] = useState<"student" | "helper">("student");
+
   return (
     <main className="flex flex-col items-center w-[393px] h-[852px] bg-[linear-gradient(180deg,rgba(255,154,59,1)_0%,rgba(241,233,93,1)_100%)]">
       <div className="mt-[5px] mb-[0px]">
@@ -73,6 +75,38 @@ export const Register = (): JSX.Element => {
             className="bg-white border-[#d9d9d9] text-base"
             data-testid="input-confirm-password"
           />
+        </div>
+
+        <div className="flex flex-col gap-2 w-full mb-4">
+          <Label className="text-[#f3f3f3] text-base font-normal">
+            I am a
+          </Label>
+          <div className="flex gap-2 w-full">
+            <button
+              type="button"
+              onClick={() => setUserType("student")}
+              className={`flex-1 px-4 py-3 rounded-lg text-base font-normal transition-colors ${
+                userType === "student"
+                  ? "bg-white text-black border-2 border-white"
+                  : "bg-transparent text-white border-2 border-white"
+              }`}
+              data-testid="button-student"
+            >
+              Student
+            </button>
+            <button
+              type="button"
+              onClick={() => setUserType("helper")}
+              className={`flex-1 px-4 py-3 rounded-lg text-base font-normal transition-colors ${
+                userType === "helper"
+                  ? "bg-white text-black border-2 border-white"
+                  : "bg-transparent text-white border-2 border-white"
+              }`}
+              data-testid="button-helper"
+            >
+              Helper
+            </button>
+          </div>
         </div>
 
         <Button 
