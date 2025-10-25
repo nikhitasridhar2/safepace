@@ -11,7 +11,10 @@ export const Home = ({ userType = "student" }: HomeProps): JSX.Element => {
   const isStudent = userType === "student";
   const [location, setLocation] = useLocation();
   const params = new URLSearchParams(location.split("?")[1]);
-  const userId = params.get("userId");
+  
+  // Get userId from URL params or localStorage
+  const userId = params.get("userId") || localStorage.getItem("userId");
+  const actualUserType = params.get("type") || localStorage.getItem("userType") || userType;
   
   // Mock data for recommendations
   const recommendations = isStudent ? [
@@ -107,7 +110,7 @@ export const Home = ({ userType = "student" }: HomeProps): JSX.Element => {
         
         <button 
           className="flex flex-col items-center gap-1" 
-          onClick={() => setLocation(`/matches?userId=${userId}&type=${userType}`)}
+          onClick={() => setLocation(`/matches?userId=${userId}&type=${actualUserType}`)}
           data-testid="nav-matches"
         >
           <Users className="w-6 h-6 text-white" />
