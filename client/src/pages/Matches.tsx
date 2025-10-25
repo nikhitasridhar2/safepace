@@ -19,7 +19,7 @@ export const Matches = (): JSX.Element => {
   const userType = params.get("type");
 
   const { data, isLoading } = useQuery<{ matches: Profile[] }>({
-    queryKey: ["/api/matches", userId, userType],
+    queryKey: [`/api/matches?userId=${userId}&userType=${userType}`],
     enabled: !!userId && !!userType,
   });
 
